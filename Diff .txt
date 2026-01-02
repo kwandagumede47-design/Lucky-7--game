@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lucky 7 Patterns</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: #111;
+    color: gold;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 10px;
+    justify-content: center;
+    margin: 20px auto;
+}
+
+.cell {
+    width: 80px;
+    height: 80px;
+    background: #222;
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 18px;
+    background: gold;
+    border: none;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.info {
+    margin-top: 10px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎰 Lucky 7 Patterns</h1>
+
+<div class="info">Balance: R<span id="balance">100</span></div>
+<div class="info">Free Spins: <span id="freeSpins">0</span></div>
+
+<div class="grid" id="grid"></div>
+
+<button onclick="spin()">SPIN</button>
+
+<div class="info" id="result"></div>
+
+<script>
+let balance = 100;
+let bet = 5;
+let freeSpins = 0;
+
+const symbols = ["🍒","🔔","⭐","💎","🔥","🎁","7️⃣"];
+const grid = document.getElementById("grid");
+
+function randomSymbol() {
+    return symbols[Math.floor(Math.random() * symbols.length)];
+}
+
+function spin() {
+    if (balance < bet && freeSpins === 0) {
+        alert("Not enough balance!");
+        return;
+    }
+
+    if (freeSpins === 0) balance -= bet;
+    else freeSpins--;
+
+    let cells = [];
+    grid.innerHTML = "";
+
+    for (let i = 0; i < 9; i++) {
+        let sym = randomSymbol();
+        cells.push(sym);
+        let div = document.createElement("div");
+        div.className = "cell";
+        div.innerText = sym;
+        grid.appendChild(div);
+    }
+
+    let win = checkWin(cells);
+    balance += win;
+
+    document.getElementById("balance").innerText = balance;
+    document.getElementById("freeSpins").innerText = freeSpins;
+    document.getElementById("result").innerText =
+        win > 0 ? `YOU WON R${win}!` : "No win";
+
+    checkFreeSpins(cells);
+}
+
+function checkWin(c) {
+    let win = 0;
+    const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    lines.forEach(line => {
+        const [a,b,cx] = line;
+        if (c[a] === c[b] && c[b] === c[cx]) {
+            if (c[a] === "7️⃣") win += bet * 15;
+            else win += bet * 3;
+        }
+    });
+
+    let sevens = c.filter(s => s === "7️⃣").length;
+    if (sevens >= 3) win += bet * 10;
+
+    return win;
+}
+
+function checkFreeSpins(c) {
+    let gifts = c.filter(s => s === "🎁").length;
+    if (gifts >= 3) {
+        freeSpins += 6;
+        alert("🎁 YOU WON 6 FREE SPINS!");
+    }
+}
+</script>
+
+</body>
+</html>
+
